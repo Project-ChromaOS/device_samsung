@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-devices:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout device_samsung
+        uses: actions/checkout@v4
+        with:
+          path: device_samsung
+
+      - name: Checkout ChromaOS tooling
+        uses: actions/checkout@v4
+        with:
+          repository: Project-ChromaOS/ChromaOS
+          path: ChromaOS
+
+      - name: Set up Python and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-yaml zstd
+
+      - name: Validate all device boards under device_samsung/*/
+        run: |
+          shopt -s nullglob
+          manifests=(device_samsung/*/device.yaml)
+          if [[ ${#manifests[@]} -eq 0 ]]; then
+            echo "[INFO] No device boards present yet in device_samsung; skipping board checks."
+            exit 0
+          fi
+
+          for manifest in "${manifests[@]}"; do
+            dev_dir="$(dirname "$manifest")"
+            codename="$(basename "$dev_dir")"
+            echo "=== Validating ${dev_dir} ==="
+            python3 ChromaOS/tools/validate-device.py --device "./${dev_dir}" --strict-files
+            if [[ -f "${dev_dir}/flash.sh" ]]; then
+              bash -n "${dev_dir}/flash.sh"
+            fi
+            python3 - "${dev_dir}" "${codename}" <<'PY'
+          import subprocess, sys, yaml
+          from pathlib import Path
+
+          dev = Path(sys.argv[1])
+          codename = sys.argv[2]
+          cfg = yaml.safe_load((dev / "device.yaml").read_text())
+          kver = cfg["kernel"]["version"]
+
+          img = (dev / cfg["boot"]["kernel"]).read_bytes()[:64]
+          assert img[:2] == b"MZ" and img[0x38:0x3C] == b"ARMd", f"{codename}: Invalid ARM64 Linux Image header"
+
+          dtb = (dev / cfg["boot"]["dtb"]).read_bytes()[:4]
+          assert dtb == b"\xd0\x0d\xfe\xed", f"{codename}: Invalid FDT magic"
+
+          out = subprocess.check_output(
+              f"zstd -dc '{dev / cfg['kernel']['modules']}' | tar -tf -",
+              shell=True,
+              text=True,
+          ).splitlines()
+          members = {line.lstrip("./") for line in out}
+          assert f"{kver}/modules.dep" in members, f"{codename}: Missing {kver}/modules.dep"
+          print(f"[PASS] {codename}: verified Image, DTB, flash.sh, and {len(members)} module archive entries for {kver}")
+          PY
+          done
