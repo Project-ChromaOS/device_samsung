@@ -1,0 +1,7 @@
+cameras:
+  "/base/soc@0/cci@ac4a000/i2c-bus@0/camera@1a":
+    location: back
+    rotation: 0
+  "/base/soc@0/cci@ac4b000/i2c-bus@0/camera@37":
+    location: front
+    rotation: 0

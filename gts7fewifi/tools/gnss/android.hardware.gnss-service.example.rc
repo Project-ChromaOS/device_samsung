@@ -1,0 +1,5 @@
+service vendor.t733-gnss /vendor/bin/hw/android.hardware.gnss-service.example
+    class hal
+    user gps
+    group gps
+    interface aidl android.hardware.gnss.IGnss/default

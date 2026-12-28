@@ -1,0 +1,4 @@
+# Chromium for ChromeOS probes these paths inside its GPU sandbox. The
+# relative order of Venus and the CAMSS capture nodes varies at each boot.
+ACTION=="add", SUBSYSTEM=="video4linux", KERNEL=="video[0-9]*", ATTR{name}=="qcom-venus-decoder", SYMLINK+="video-dec0"
+ACTION=="add", SUBSYSTEM=="video4linux", KERNEL=="video[0-9]*", ATTR{name}=="qcom-venus-encoder", SYMLINK+="video-enc0"

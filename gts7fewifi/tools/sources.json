@@ -1,0 +1,7 @@
+{
+  "linux-samsung-gts7fewifi-uefi": {
+    "url": "https://github.com/qaz6750/linux-samsung-gts7fewifi-uefi.git",
+    "commit": "0f8b9070730090d7426aaa4eaa6383d81848bb2f",
+    "subtree": "firmware-samsung-gts7fewifi/usr/lib/firmware"
+  }
+}

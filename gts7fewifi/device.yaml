@@ -1,0 +1,62 @@
+os_label: FydeOS 23.1 for SM-T733
+device:
+  vendor: samsung
+  codename: gts7fewifi
+  name: Samsung Galaxy Tab S7 FE Wi-Fi (SM-T733)
+  soc: sm7325
+  gpu_profile: qcom-adreno
+hooks:
+  initramfs: initramfs/stage.sh
+  rootfs: tools/patch_rootfs.py
+  verify: tools/verify_rootfs.py
+overlays:
+  soc_state: false
+boot:
+  bootmgr: external
+  kernel: kernel/Image
+  dtb: kernel/sm7325-samsung-gts7fewifi.dtb
+  esp_subdir: fydeos
+  image_relpath: /fydeos/fydeos.img
+  partlabel: userdata
+  rootpart: 3
+  audit: userspace
+  cmdline:
+    - chroma.fstype=ext4
+    - chroma.wait=30
+    - audit_backlog_limit=8192
+    - panic=12
+  early_modules:
+    - panel_focaltech_ft8203_ts124qdm
+    - msm
+    - qrtr_smd
+    - qcom_pd_mapper
+    - qcom_q6v5_pas
+    - ath11k_ahb
+    - hci_uart
+  drm_wait_paths:
+    - /dev/dri/renderD128
+kernel:
+  repo: Project-ChromaOS/linux-chromaos
+  source_only: true
+  version: 7.4.0-gts7fewifi-chromaos
+  modules: kernel/modules.tar.zst
+  firmware_sets: [common/regulatory]
+  firmware: firmware
+  prune_old_modules: true
+features:
+  crostini_bridge: true
+  linux_seed: ../../artifacts/output/linux/usb/debian13-arm64.tar.zst
+  sync_hwclock: false
+android:
+  arc32: arc32
+  arc_gnss_service: ../../artifacts/output/gnss/android.hardware.gnss-service.example
+  # Hardware, then the Cortex-A76 test VM. Rules are selected at boot.
+  binderfs_majors: [239, 240]
+chrome:
+  remove_flags:
+    - --disable-features=CrostiniUseDlc
+  add_flags:
+    - --enable-features=Crostini
+    - --disable-features=CrostiniContainerless
+    - --ignore-gpu-blocklist
+    - --enable-gpu-rasterization
