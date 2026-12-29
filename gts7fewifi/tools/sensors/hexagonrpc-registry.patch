@@ -1,0 +1,70 @@
+diff --git a/hexagonrpcd/rpcd.c b/hexagonrpcd/rpcd.c
+index 600237b..864f5bc 100644
+--- a/hexagonrpcd/rpcd.c
++++ b/hexagonrpcd/rpcd.c
+@@ -118,7 +118,10 @@ static int create_shell_pd(int fd, const char *create_shell)
+ 		goto err_close_dmabuf;
+ 	}
+ 
+-	read(shellfd, buf, stats.st_size);
++	if (read(shellfd, buf, stats.st_size) != stats.st_size) {
++		ret = -1;
++		goto err_unmap;
++	}
+ 
+ 	init.file = (__u64) buf;
+ 	init.filefd = dmabuf.fd;
+@@ -126,6 +129,7 @@ static int create_shell_pd(int fd, const char *create_shell)
+ 
+ 	ret = ioctl(fd, FASTRPC_IOCTL_INIT_CREATE, &init);
+ 
++err_unmap:
+ 	munmap(buf, dmabuf.size);
+ err_close_dmabuf:
+ 	close(dmabuf.fd);
+diff --git a/hexagonrpcd/rpcd_builder.c b/hexagonrpcd/rpcd_builder.c
+index 2488c68..4116f83 100644
+--- a/hexagonrpcd/rpcd_builder.c
++++ b/hexagonrpcd/rpcd_builder.c
+@@ -162,9 +162,7 @@ struct hexagonfs_dirent *construct_root_dir(const char *prefix, const char *dsp)
+ 	 */
+ 	persist_dir = hfs_mkdir("persist", 1,
+ 				hfs_mkdir("sensors", 1,
+-					hfs_mkdir("registry", 1,
+-						hfs_map("registry", sns_reg)
+-					)
++					hfs_map("registry", sns_reg)
+ 				)
+ 		      );
+ 
+@@ -173,9 +171,7 @@ struct hexagonfs_dirent *construct_root_dir(const char *prefix, const char *dsp)
+ 	 */
+ 	sns_dir = hfs_mkdir("sns", 1,
+ 			hfs_mkdir("sensors", 1,
+-				hfs_mkdir("registry", 1,
+-					hfs_map("registry", sns_reg)
+-				)
++				hfs_map("registry", sns_reg)
+ 			)
+ 		  );
+ 
+diff --git a/libhexagonrpc/hexagonrpc.c b/libhexagonrpc/hexagonrpc.c
+index c4665f8..62f119b 100644
+--- a/libhexagonrpc/hexagonrpc.c
++++ b/libhexagonrpc/hexagonrpc.c
+@@ -211,6 +211,7 @@ static int emit_args(const struct hrpc_method_def_interp4 *def,
+ 
+ 				break;
+ 			case HRPC_ARG_TYPE_SEQ:
++				inner_type = &def->inner_types[def->args[i].d];
+ 				arg32 = va_arg(list, uint32_t);
+ 				iptr = va_arg(list, const void *);
+ 
+@@ -242,6 +243,7 @@ static int emit_args(const struct hrpc_method_def_interp4 *def,
+ 
+ 				break;
+ 			case HRPC_ARG_OUT_TYPE_SEQ:
++				inner_type = &def->inner_types[def->args[i].d];
+ 				arg32 = va_arg(list, uint32_t);
+ 				optr = va_arg(list, void *);
+ 

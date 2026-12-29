@@ -1,0 +1,6 @@
+# cros-disks sees loop0 as the boot disk. The host UFS LUNs and their
+# partitions belong to the tablet, including EFS, recovery and FYDEHOST.
+# Match the controller, never an sdX name shared by USB drives.
+ACTION!="remove", SUBSYSTEM=="block", KERNELS=="1d84000.ufshc", ENV{UDISKS_PRESENTATION_HIDE}="1"
+# Hide only the FydeOS image and its own partitions, not other loop mounts.
+ACTION!="remove", SUBSYSTEM=="block", KERNEL=="loop0|loop0p[0-9]*", ENV{UDISKS_PRESENTATION_HIDE}="1"

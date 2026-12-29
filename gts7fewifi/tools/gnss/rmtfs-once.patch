@@ -1,0 +1,22 @@
+--- a/rmtfs.c
++++ b/rmtfs.c
+@@ -424,6 +424,7 @@
+ 
+ static int run_rmtfs(int rprocfd)
+ {
++	static bool started;
+ 	bool sig_int_handled = false;
+ 	int rmtfs_fd;
+ 	fd_set rfds;
+@@ -446,8 +447,10 @@
+ 		return ret;
+ 	}
+ 
+-	if (rprocfd >= 0)
++	if (rprocfd >= 0 && !started) {
++		started = true;
+ 		rproc_start();
++	}
+ 
+ 	for (;;) {
+ 		if (sig_int_count == 1 && !sig_int_handled) {
