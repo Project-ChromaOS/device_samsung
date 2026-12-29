@@ -1,0 +1,8 @@
+# Preserve the single space before unchanged lines in unified diffs.
+tools/gnss/rmtfs-once.patch whitespace=-blank-at-eol,-space-before-tab
+tools/sensors/hexagonrpc-registry.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
+
+# Keep third-party files byte-for-byte, including original whitespace.
+third_party/** -text -whitespace
+# A seven-character Markdown heading underline is part of the upstream README.
+third_party/libjpeg-turbo/README.md conflict-marker-size=32

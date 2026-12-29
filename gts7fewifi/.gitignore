@@ -1,0 +1,13 @@
+/firmware/
+/kernel/
+/arc32/
+__pycache__/
+/rootfs-overlay/usr/sbin/t733-hexagonrpcd
+/rootfs-overlay/usr/sbin/t733-ssc
+/rootfs-overlay/usr/sbin/t733-rmtfs
+/rootfs-overlay/usr/sbin/t733-tqftpserv
+/rootfs-overlay/usr/sbin/t733-wait-tqftp
+/rootfs-overlay/usr/share/licenses/t733-rmtfs/
+/rootfs-overlay/usr/share/licenses/t733-hexagonrpcd/
+/rootfs-overlay/usr/sbin/t733-cover
+/rootfs-overlay/usr/lib64/camera_hal/t733.so

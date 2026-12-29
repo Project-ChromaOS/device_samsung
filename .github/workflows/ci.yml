@@ -39,6 +39,28 @@ jobs:
             dev_dir="$(dirname "$manifest")"
             codename="$(basename "$dev_dir")"
             echo "=== Validating ${dev_dir} ==="
+            # Source-only boards stage their kernel and private firmware locally.
+            # Keep the complete binary checks for packaged or partially staged boards.
+            kind="$(python3 -c 'import sys, yaml
+          cfg = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+          print("source" if cfg["kernel"].get("source_only") is True else "packaged")' "$manifest")"
+            if [[ "$kind" == source && ! -e "$dev_dir/kernel" && ! -e "$dev_dir/firmware" ]]; then
+              python3 ChromaOS/tools/validate-device.py --device "./${dev_dir}"
+              (
+                cd "$dev_dir"
+                test -x stage-firmware.sh
+                test -s tools/third-party.sha256
+                sha256sum --strict --quiet -c tools/third-party.sha256
+                python3 -m compileall -q tools tests
+                while IFS= read -r -d '' script; do
+                  bash -n "$script"
+                done < <(find tools tests initramfs -name '*.sh' -type f -print0)
+                bash -n stage-firmware.sh
+                python3 -m unittest discover -s tests -v
+              )
+              echo "[PASS] ${codename} source checks. Validate staged files during the image build."
+              continue
+            fi
             python3 ChromaOS/tools/validate-device.py --device "./${dev_dir}" --strict-files
             if [[ -f "${dev_dir}/flash.sh" ]]; then
               bash -n "${dev_dir}/flash.sh"

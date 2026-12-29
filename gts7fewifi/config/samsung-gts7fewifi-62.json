@@ -1,0 +1,8 @@
+{
+  "build": "fd5f6eabe697e11ef2893a5d8bf86e2f94fad74e",
+  "ChromaOS": "ddbbb09860f3aefae658ef2bcfaa47734017ff42",
+  "UEFI-ChromaOS": "19ad0b678fac9a9cdee3f23f3b3f503b41fe581e",
+  "linux-chromaos": "29d410a7a15ab8b59ab6fb81db035239c0baf4b0",
+  "cros-container": "62d0c46b777c5e31dfead00eeed59ff897c5f52c",
+  "firmware": "45c6df5a5179123d6f2794ee6d777bb4ca5a6f46"
+}

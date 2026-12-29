@@ -11,7 +11,9 @@ Each Samsung model lives in its own `<codename>/` subdirectory (for example, `gt
 
 | Codename | Model | SoC | Status | Directory |
 |---|---|---|---|---|
-| *(none yet)* | — | — | Ready for PRs (e.g. `gts7fewifi/`) | — |
+| [gts7fewifi](gts7fewifi/) | Galaxy Tab S7 FE Wi-Fi (SM-T733) | SM7325 | Experimental / source-only | [Board notes](gts7fewifi/README.md) |
+
+The SM-T733 is a source-only port. Its kernel, DTB, module bundle and private firmware are staged during the locked image build. CI validates the manifest, source checksums, scripts and unit tests in a fresh checkout. Run the strict file and binary checks after staging. See the [board instructions](gts7fewifi/README.md).
 
 ## Repository Layout
 
